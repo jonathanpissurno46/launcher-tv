@@ -7,8 +7,8 @@ android {
         applicationId = "com.hogar.telefacil"
         minSdk = 26
         targetSdk = 30
-        versionCode = 7
-        versionName = "1.3"
+        versionCode = 8
+        versionName = "1.4"
     }
     buildTypes {
         release {

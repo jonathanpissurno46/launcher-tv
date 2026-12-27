@@ -105,6 +105,7 @@ public class Panel implements Platform {
         Prueba.check(http("GET", "/api/estado", null) == 403 && http("GET", "/api/estado", "mal") == 403, "sin codigo");
         Prueba.check(http("POST", "/api/limpiar?c=secreto", null) == 403, "accion exige cabecera");
         Prueba.check(http("GET", "/", null) == 403 && http("GET", "/?c=secreto", null) == 200, "pagina");
+        Prueba.check(http("GET", "/app.png?c=secreto", null) == 200 && http("GET", "/app.png", null) == 403, "icono");
         want(409, "GET", "/api/limpiar"); Prueba.check(Prueba.off.isEmpty(), "GET no cambia nada");
         want(200, "GET", "/api/estado"); Prueba.check(body.contains("\"cambios\":[]"), body);
         for (String p : new String[]{"com.google.android.gms", "android", "com.google.android.tvlauncher", "com.mitv.dream", "noexiste", "a%3Breboot"})

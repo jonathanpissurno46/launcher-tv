@@ -107,6 +107,7 @@ dialog p{color:var(--dim);margin:8px 0 18px;white-space:pre-line;overflow-wrap:a
 </div></nav>
 <script>
 const code = new URLSearchParams(location.search).get('c') || '';
+for (const rel of ['apple-touch-icon', 'icon']) { const l = document.createElement('link'); l.rel = rel; l.href = '/app.png?c=' + encodeURIComponent(code); document.head.append(l); }
 const $ = s => document.querySelector(s), view = $('#view');
 let tab = 'resumen', st = null, apps = null, home = null, junk = null, part = 'fondo', group = 'quitar', find = '', busy = false, timer;
 
