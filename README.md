@@ -4,6 +4,8 @@ Limpia y personaliza una tele o un reproductor con Android TV o Google TV **desd
 
 **[Página de descarga e instrucciones](https://jonathanpissurno46.github.io/tele-facil/)**
 
+Código para la app Downloader de la tele: **9326740**
+
 ## Qué hace
 
 - Quita publicidad, sugerencias y seguimiento, sin borrar las apps.
