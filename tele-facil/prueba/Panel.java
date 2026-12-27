@@ -31,6 +31,7 @@ public class Panel implements Platform {
     public String label(String p) { return Map.of("com.mitv.tvhome.atv", "PatchWall", "com.netflix.ninja", "Netflix", "com.android.app.stella.tv", "StellaTv",
             "com.esaba.downloader", "Downloader", "com.google.android.tvlauncher", "Android TV", "com.xiaomi.statistic", "Mi Statistics").getOrDefault(p, p); }
     public byte[] icon(String p) { return null; }
+    public byte[] banner(String p) { return null; }
     public long[] space() { return new long[]{430000000L, 1480000000L, 2048000000L, 4300000000L}; }
     public byte[] asset(String n) throws IOException { return Files.readAllBytes(Path.of("app/src/main/assets", n)); }
     public File launcherApk() throws IOException { return File.createTempFile("inicio", ".apk"); }
@@ -42,7 +43,7 @@ public class Panel implements Platform {
     static {
         for (String l : new String[]{"posicion abajo centro", "formato ancha cuadrada circulo", "letra normal condensada clasica informal", "texto normal grande",
                 "tamano normal pequeno grande", "esquinas redondas suaves maximas", "color ffffff 7dd3fc 86efac fcd34d f9a8d4 fdba74", "oscuro 0 25 50",
-                "nombres foco siempre", "saludo si no", "titulo si no", "tiempo si no", "limpieza no diaria siempre"}) {
+                "nombres foco siempre", "saludo si no", "titulo si no", "tiempo si no", "lugar si no", "fecha si no", "hora normal grande no", "reloj 24 12", "fondos si no", "tdt si no", "hdmi1 si no", "hdmi2 si no", "hdmi3 si no", "hdmi4 si no", "usb si no", "ajustes si no", "limpieza no 15 30 60 diaria siempre"}) {
             List<String> v = List.of(l.split(" ")); opts.put(v.get(0), v.subList(1, v.size())); style.put(v.get(0), v.get(1)); }
     }
     static List<Object> named(Collection<String> l) { List<Object> r = new ArrayList<>(); for (String p : l) r.add(Json.map("p", p, "nombre", new Panel().label(p))); return r; }
@@ -54,7 +55,7 @@ public class Panel implements Platform {
         if (m.equals("borrar")) photos.remove(a);
         if (!m.equals("estado")) return "{}";
         List<String> rest = new ArrayList<>(List.of("com.esaba.downloader", "com.netflix.ninja", "com.android.app.stella.tv")); rest.removeAll(pins);
-        return Json.of(Json.map("estilo", style, "opciones", opts, "fondo", wp, "fotos", photos, "puestas", named(pins), "resto", named(rest), "ancho", 1280, "alto", 720, "maximo", 40));
+        return Json.of(Json.map("estilo", style, "opciones", opts, "fondo", wp, "fotos", photos, "puestas", named(pins), "resto", named(rest), "ancho", 1280, "alto", 720, "maximo", 40, "botones", List.of("tdt", "hdmi1", "hdmi2", "usb", "ajustes"), "grados", "12°", "cielo", "Nublado", "lugar", "Pueblo"));
     }
     public void launcherPhoto(byte[] b) { photos.add(0, "foto_" + (photos.size() + 1) + ".jpg"); wp = "foto:" + photos.get(0); }
     public byte[] launcherThumb(String n) { return null; }

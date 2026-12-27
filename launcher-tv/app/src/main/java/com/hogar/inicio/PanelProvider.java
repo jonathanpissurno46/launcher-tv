@@ -41,7 +41,10 @@ public final class PanelProvider extends ContentProvider {
                 if (kv.length != 2 || !Style.OPTIONS.containsKey(kv[0]) || !Style.OPTIONS.get(kv[0]).contains(kv[1]))
                     throw new IllegalArgumentException("Estilo no válido");
                 p.edit().putString("st_" + kv[0], kv[1]).commit();
-                if (kv[0].equals("limpieza")) p.edit().remove("limpiado").commit(); // empieza a contar ahora
+                if (kv[0].equals("limpieza")) {
+                    p.edit().remove("limpiado").commit(); // empieza a contar ahora
+                    Clean.schedule(c, true);
+                }
                 break;
             }
             case "orden": {
@@ -87,11 +90,25 @@ public final class PanelProvider extends ContentProvider {
         for (File f : PhotoServer.photos(dir)) if (f.getName().matches(PHOTO)) photos.put(f.getName());
         Map<String, String> names = apps.names();
         List<String> pinned = apps.pins();
-        for (String k : pinned) if (names.containsKey(k)) pins.put(new JSONObject().put("p", k).put("nombre", names.get(k)));
+        for (String k : pinned) if (names.containsKey(k)) {
+            Apps.App a = Apps.look(k, names.get(k));
+            pins.put(new JSONObject().put("p", k).put("nombre", a.label).put("frase", a.hint).put("color", String.format("%06x", a.brandBg & 0xFFFFFF)));
+        }
         for (Map.Entry<String, String> e : names.entrySet())
             if (!pinned.contains(e.getKey())) rest.put(new JSONObject().put("p", e.getKey()).put("nombre", e.getValue()));
+        Context c = getContext();
+        JSONArray buttons = new JSONArray();
+        if (MainActivity.tvApp(c) != null) buttons.put("tdt");
+        for (int n = 1, m = Math.min(4, MainActivity.hdmiInputs(c).size()); n <= m; n++) buttons.put("hdmi" + n);
+        if (MainActivity.hasUsb(c)) buttons.put("usb");
+        buttons.put("ajustes");
+        Weather w = new Weather();
+        w.load(p);
+        Place place = new Place();
+        place.load(p);
         int[] s = screen();
-        return new JSONObject().put("estilo", style).put("opciones", new JSONObject(Style.OPTIONS))
+        return new JSONObject().put("botones", buttons).put("grados", w.valid() ? w.temp + "°" : "--°")
+                .put("cielo", w.valid() ? w.label() : "").put("lugar", place.name).put("estilo", style).put("opciones", new JSONObject(Style.OPTIONS))
                 .put("fondo", p.getString("wp", "liso")).put("fotos", photos).put("puestas", pins).put("resto", rest)
                 .put("ancho", s[0]).put("alto", s[1]).put("maximo", PhotoServer.MAX_PHOTOS).toString();
     }

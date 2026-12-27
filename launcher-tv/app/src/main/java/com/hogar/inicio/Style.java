@@ -17,9 +17,16 @@ final class Style {
         OPTIONS.put("oscuro", Arrays.asList("0", "25", "50"));
         OPTIONS.put("nombres", Arrays.asList("foco", "siempre"));
         OPTIONS.put("saludo", Arrays.asList("si", "no"));
+        OPTIONS.put("fecha", Arrays.asList("si", "no"));
+        OPTIONS.put("hora", Arrays.asList("normal", "grande", "no"));
+        OPTIONS.put("reloj", Arrays.asList("24", "12"));
         OPTIONS.put("titulo", Arrays.asList("si", "no"));
         OPTIONS.put("tiempo", Arrays.asList("si", "no"));
-        OPTIONS.put("limpieza", Arrays.asList("no", "diaria", "siempre"));
+        OPTIONS.put("lugar", Arrays.asList("si", "no"));
+        // Botones. "Todas las apps" no se puede quitar: desde ahí siempre se llega a Ajustes.
+        for (String b : new String[]{"fondos", "tdt", "hdmi1", "hdmi2", "hdmi3", "hdmi4", "usb", "ajustes"})
+            OPTIONS.put(b, Arrays.asList("si", "no"));
+        OPTIONS.put("limpieza", Arrays.asList("no", "15", "30", "60", "diaria", "siempre"));
     }
 
     final int w, h, accent, dim, lift;
@@ -28,9 +35,12 @@ final class Style {
     /** Horas entre limpiezas automáticas de memoria; 0 = nunca. */
     final float cleanHours;
     final float radius;
-    final boolean square, names, greeting, title, weather;
+    final boolean square, names, greeting, date, clock, bigClock, title, weather, town;
+    final String clockFormat;
+    private final SharedPreferences prefs;
 
     Style(SharedPreferences p) {
+        prefs = p;
         String size = get(p, "tamano"), corners = get(p, "esquinas");
         String format = get(p, "formato"), clean = get(p, "limpieza"), face = get(p, "letra");
         int wide = size.equals("grande") ? 184 : size.equals("pequeno") ? 116 : 144;
@@ -46,10 +56,17 @@ final class Style {
         accent = 0xFF000000 | Integer.parseInt(get(p, "color"), 16);
         dim = Integer.parseInt(get(p, "oscuro")) * 255 / 100 << 24;
         names = get(p, "nombres").equals("siempre");
+        date = shows("fecha");
+        clock = !get(p, "hora").equals("no");
+        bigClock = get(p, "hora").equals("grande");
+        clockFormat = get(p, "reloj").equals("12") ? "h:mm" : "HH:mm";
+        town = shows("lugar");
         greeting = get(p, "saludo").equals("si");
         title = get(p, "titulo").equals("si");
         weather = get(p, "tiempo").equals("si");
     }
+
+    boolean shows(String k) { return get(prefs, k).equals("si"); }
 
     static String get(SharedPreferences p, String k) {
         List<String> o = OPTIONS.get(k);

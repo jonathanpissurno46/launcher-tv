@@ -9,6 +9,8 @@ interface Platform {
     String version();
     String label(String pkg);
     byte[] icon(String pkg);
+    /** Logotipo ancho de la app; null si no tiene. */
+    byte[] banner(String pkg);
     /** RAM libre, RAM total, disco libre, disco total, en bytes. */
     long[] space();
     byte[] asset(String name) throws IOException;

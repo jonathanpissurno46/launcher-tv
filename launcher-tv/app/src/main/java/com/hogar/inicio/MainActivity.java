@@ -55,7 +55,7 @@ public class MainActivity extends Activity {
     private final Place place = new Place();
     private static final int REQ_LOC = 7;
     private final SimpleDateFormat dateFmt = new SimpleDateFormat("EEEE, d 'de' MMMM", ES);
-    private final SimpleDateFormat clockFmt = new SimpleDateFormat("HH:mm", ES);
+    private SimpleDateFormat clockFmt = new SimpleDateFormat("HH:mm", ES);
 
     private Ui u;
     private Style st;
@@ -98,6 +98,7 @@ public class MainActivity extends Activity {
         setContentView(root);
 
         build(false);
+        Clean.schedule(this, false);
         // Al encender, las entradas de la tele aparecen unos segundos después: se actualiza la fila sola.
         try {
             android.media.tv.TvInputManager tim = (android.media.tv.TvInputManager) getSystemService(Context.TV_INPUT_SERVICE);
@@ -128,6 +129,7 @@ public class MainActivity extends Activity {
 
     private void build(boolean again) {
         st = new Style(prefs);
+        clockFmt = new SimpleDateFormat(st.clockFormat, ES);
         u.accent = st.accent;
         u.family = st.font;
         u.textScale = st.textScale;
@@ -174,11 +176,7 @@ public class MainActivity extends Activity {
         if (st.cleanHours == 0 || Math.abs(now - last) < st.cleanHours * 3600_000L) return;
         prefs.edit().putLong("limpiado", now).apply();
         // Unos segundos después: justo al volver, la app que se deja aún cuenta como visible.
-        ui.postDelayed(() -> bg.execute(() -> {
-            android.app.ActivityManager am = (android.app.ActivityManager) getSystemService(ACTIVITY_SERVICE);
-            for (String p : apps.names().keySet())
-                if (!p.equals("com.hogar.telefacil") && !p.equals("com.android.tv.settings")) am.killBackgroundProcesses(p);
-        }), 8000);
+        ui.postDelayed(() -> bg.execute(() -> Clean.run(this)), 8000);
     }
 
     @Override
@@ -286,14 +284,21 @@ public class MainActivity extends Activity {
         date = u.text("", 16, 400, 0xD9FFFFFF);
         u.shadow(greet);
         u.shadow(date);
-        box.addView(greet);
+        clock = u.text("", st.bigClock ? 72 : 20, 600, 0xFFFFFFFF);
+        clock.setFontFeatureSettings("tnum");
+        if (st.bigClock) {
+            u.shadow(clock);
+            LinearLayout.LayoutParams cl = new LinearLayout.LayoutParams(-2, -2);
+            cl.bottomMargin = u.px(8);
+            box.addView(clock, cl);
+        }
+        if (st.greeting) box.addView(greet);
         LinearLayout.LayoutParams dl = new LinearLayout.LayoutParams(-2, -2);
-        dl.topMargin = u.px(6);
-        box.addView(date, dl);
+        dl.topMargin = u.px(st.greeting ? 6 : 0);
+        if (st.date) box.addView(date, dl);
         FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(-2, -2, Gravity.TOP | Gravity.START);
         lp.leftMargin = u.px(64);
         lp.topMargin = u.px(40);
-        box.setVisibility(st.greeting ? View.VISIBLE : View.GONE);
         content.addView(box, lp);
     }
 
@@ -326,7 +331,7 @@ public class MainActivity extends Activity {
             Ui.focusScale(v, has, 1.06f);
             if (has) hero("Fondo de pantalla", "Pon de fondo tus fotos desde el móvil");
         });
-        row.addView(wp, new LinearLayout.LayoutParams(-2, u.px(44)));
+        if (st.shows("fondos")) row.addView(wp, new LinearLayout.LayoutParams(-2, u.px(44)));
 
         // Tiempo + hora
         LinearLayout w = new LinearLayout(this);
@@ -337,8 +342,7 @@ public class MainActivity extends Activity {
         w.addView(weatherIcon, new LinearLayout.LayoutParams(u.px(22), u.px(22)));
         temp = u.text("", 18, 600, 0xFFFFFFFF);
         cond = u.text("", 14, 500, 0xE0FFFFFF);
-        clock = u.text("", 20, 600, 0xFFFFFFFF);
-        clock.setFontFeatureSettings("tnum");
+        boolean inPill = st.clock && !st.bigClock;
         LinearLayout.LayoutParams g12 = new LinearLayout.LayoutParams(-2, -2);
         g12.leftMargin = u.px(12);
         w.addView(temp, g12);
@@ -351,10 +355,11 @@ public class MainActivity extends Activity {
         dv.leftMargin = u.px(12);
         w.addView(div, dv);
         if (!st.weather) for (View v : new View[]{weatherIcon, temp, cond, div}) v.setVisibility(View.GONE);
-        w.addView(clock, g12);
+        if (!inPill) div.setVisibility(View.GONE);
+        if (inPill) w.addView(clock, st.weather ? g12 : new LinearLayout.LayoutParams(-2, -2));
         LinearLayout.LayoutParams wl = new LinearLayout.LayoutParams(-2, u.px(44));
         wl.leftMargin = u.px(12);
-        row.addView(w, wl);
+        if (inPill || st.weather) row.addView(w, wl);
 
         FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(-2, -2, Gravity.TOP | Gravity.END);
         lp.rightMargin = u.px(64);
@@ -619,7 +624,7 @@ public class MainActivity extends Activity {
     }
 
     private void refreshInputs() {
-        if (inputRow == null || hdmiInputs().equals(shownHdmi)) return;
+        if (inputRow == null || hdmiInputs(this).equals(shownHdmi)) return;
         boolean had = inputRow.findFocus() != null;
         fillInputs();
         if (had && inputRow.getChildCount() > 0) inputRow.getChildAt(0).requestFocus();
@@ -628,18 +633,18 @@ public class MainActivity extends Activity {
     private void fillInputs() {
         LinearLayout row = inputRow;
         row.removeAllViews();
-        boolean tv = tvApp() != null; // un Mi Box no tiene antena ni entradas HDMI
-        if (tv) addInput(row, "TDT", "Canales de antena", v -> openLiveTv(null));
-        List<String> hdmi = hdmiInputs();
+        boolean tv = tvApp(this) != null; // un Mi Box no tiene antena ni entradas HDMI
+        if (tv && st.shows("tdt")) addInput(row, "TDT", "Canales de antena", v -> openLiveTv(null));
+        List<String> hdmi = hdmiInputs(this);
         shownHdmi = hdmi;
         for (int n = 0; n < hdmi.size(); n++) {
+            if (!st.shows("hdmi" + Math.min(n + 1, 4))) continue;
             final String id = hdmi.get(n);
             addInput(row, "HDMI " + (n + 1), "Entrada HDMI " + (n + 1), v -> openLiveTv(id));
         }
-        if (getPackageManager().getLaunchIntentForPackage("com.xiaomi.mitv.mediaexplorer") != null
-                || getPackageManager().getLeanbackLaunchIntentForPackage("com.xiaomi.mitv.mediaexplorer") != null)
+        if (st.shows("usb") && hasUsb(this))
             addInput(row, "USB", "Fotos, vídeos y música", v -> openPackage("com.xiaomi.mitv.mediaexplorer"));
-        addInput(row, "Ajustes", "Configuración de la tele", v -> startSafe(new Intent(Settings.ACTION_SETTINGS)));
+        if (st.shows("ajustes")) addInput(row, "Ajustes", "Configuración de la tele", v -> startSafe(new Intent(Settings.ACTION_SETTINGS)));
         addInput(row, "Todas las apps", "Ver y fijar aplicaciones", v -> showAllApps());
     }
 
@@ -657,14 +662,14 @@ public class MainActivity extends Activity {
     }
 
     /** Entradas HDMI de esta tele, en orden (HDMI 1, 2, 3…). */
-    private List<String> hdmiInputs() {
+    static List<String> hdmiInputs(Context c) {
         List<String> out = new ArrayList<>();
         try {
-            android.media.tv.TvInputManager tim = (android.media.tv.TvInputManager) getSystemService(Context.TV_INPUT_SERVICE);
+            android.media.tv.TvInputManager tim = (android.media.tv.TvInputManager) c.getSystemService(Context.TV_INPUT_SERVICE);
             if (tim != null) for (android.media.tv.TvInputInfo in : tim.getTvInputList())
                 if (in.getType() == android.media.tv.TvInputInfo.TYPE_HDMI && in.getParentId() == null) out.add(in.getId());
         } catch (Exception ignored) { }
-        if (out.isEmpty() && tvApp() != null) {
+        if (out.isEmpty() && tvApp(c) != null) {
             out.add("com.mediatek.tvinput/.hdmi.HDMIInputService/HW2");
             out.add("com.mediatek.tvinput/.hdmi.HDMIInputService/HW3");
         }
@@ -672,15 +677,20 @@ public class MainActivity extends Activity {
         return out;
     }
 
-    private String tvApp() {
+    static boolean hasUsb(Context c) {
+        String p = "com.xiaomi.mitv.mediaexplorer";
+        return c.getPackageManager().getLaunchIntentForPackage(p) != null || c.getPackageManager().getLeanbackLaunchIntentForPackage(p) != null;
+    }
+
+    static String tvApp(Context c) {
         for (String p : TV_APPS) {
-            try { getPackageManager().getPackageInfo(p, 0); return p; } catch (Exception ignored) { }
+            try { c.getPackageManager().getPackageInfo(p, 0); return p; } catch (Exception ignored) { }
         }
         return null;
     }
 
     private void openLiveTv(String inputId) {
-        String pkg = tvApp();
+        String pkg = tvApp(this);
         if (inputId == null) { openPackage(pkg); return; }
         Uri uri = TvContract.buildChannelUriForPassthroughInput(inputId);
         Intent[] tries = {
@@ -1083,7 +1093,7 @@ public class MainActivity extends Activity {
         }
         weatherIcon.setImageResource(weather.icon());
         temp.setText(weather.temp + "°");
-        cond.setText(weather.label() + "  ·  " + place.name);
+        cond.setText(weather.label() + (st.town && !place.name.isEmpty() ? "  ·  " + place.name : ""));
     }
 
     // ---------------------------------------------------------------- varios

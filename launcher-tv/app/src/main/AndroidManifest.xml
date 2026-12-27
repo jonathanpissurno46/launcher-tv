@@ -53,5 +53,6 @@
             android:name=".PanelProvider"
             android:authorities="com.hogar.inicio.panel"
             android:exported="true" />
+        <receiver android:name=".Clean" android:exported="false" />
     </application>
 </manifest>

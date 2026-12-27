@@ -71,7 +71,10 @@ final class PanelServer {
         boolean photo = req[0].equals("POST") && path.equals("/api/subir");
         if (length < 0 || length > (photo ? MAX_PHOTO : 0)) { send(s, 413, "text/plain", new byte[0]); return; }
         if (!api) {
-            if (path.equals("/")) send(s, 200, "text/html; charset=utf-8", os.asset("panel.html"));
+            if (path.equals("/logo")) {
+                byte[] png = os.banner(q.getOrDefault("p", ""));
+                send(s, png == null ? 404 : 200, "image/png", png == null ? new byte[0] : png);
+            } else if (path.equals("/")) send(s, 200, "text/html; charset=utf-8", os.asset("panel.html"));
             else if (path.equals("/icono")) {
                 byte[] png = os.icon(q.getOrDefault("p", ""));
                 send(s, png == null ? 404 : 200, "image/png", png == null ? new byte[0] : png);

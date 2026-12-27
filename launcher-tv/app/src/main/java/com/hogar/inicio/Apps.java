@@ -183,6 +183,15 @@ final class Apps {
         if ("Stella".equals(a.mark) && a.label != null) a.label = "StellaTv";
     }
 
+    /** Color y frase de una app, para dibujar la vista previa del panel. */
+    static App look(String pkg, String label) {
+        App a = new App();
+        a.pkg = pkg;
+        a.label = label;
+        brand(a);
+        return a;
+    }
+
     List<String> pins() {
         String saved = prefs.getString("pins", null);
         return new ArrayList<>(saved == null ? Arrays.asList(DEFAULT_PINS) : Arrays.asList(TextUtils.split(saved, ",")));

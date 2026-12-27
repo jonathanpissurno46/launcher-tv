@@ -64,6 +64,25 @@ final class AndroidPlatform implements Platform {
         } catch (PackageManager.NameNotFoundException e) { return null; }
     }
 
+    @Override public byte[] banner(String pkg) {
+        try {
+            PackageManager pm = app.getPackageManager();
+            Drawable d = null;
+            Intent i = pm.getLeanbackLaunchIntentForPackage(pkg);
+            if (i != null && i.getComponent() != null) d = pm.getActivityBanner(i.getComponent());
+            if (d == null) d = pm.getApplicationBanner(pkg);
+            if (d == null) return null;
+            int w = 288, h = Math.max(1, Math.round(288f * Math.max(1, d.getIntrinsicHeight()) / Math.max(1, d.getIntrinsicWidth())));
+            Bitmap b = Bitmap.createBitmap(w, Math.min(h, 576), Bitmap.Config.ARGB_8888);
+            d.setBounds(0, 0, b.getWidth(), b.getHeight());
+            d.draw(new Canvas(b));
+            ByteArrayOutputStream o = new ByteArrayOutputStream();
+            b.compress(Bitmap.CompressFormat.PNG, 100, o);
+            b.recycle();
+            return o.toByteArray();
+        } catch (PackageManager.NameNotFoundException e) { return null; }
+    }
+
     @Override public long[] space() {
         ActivityManager.MemoryInfo m = new ActivityManager.MemoryInfo();
         ((ActivityManager) app.getSystemService(Context.ACTIVITY_SERVICE)).getMemoryInfo(m);
