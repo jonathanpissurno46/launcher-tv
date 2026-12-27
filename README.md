@@ -2,7 +2,7 @@
 
 Limpia y personaliza una tele o un reproductor con Android TV o Google TV **desde el móvil, sin ordenador**. En el móvil no se instala nada: la tele muestra un código QR y el panel se abre en el navegador del iPhone o del Android.
 
-**[Página de descarga e instrucciones](https://jonathanpissurno46.github.io/tele-facil/)**
+**[Página de descarga e instrucciones](https://jonathanpissurno46.github.io/launcher-tv/)**
 
 Código para la app Downloader de la tele: **9326740**
 
