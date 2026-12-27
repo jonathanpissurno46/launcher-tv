@@ -1,0 +1,374 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Tele Fácil">
+<meta name="theme-color" content="#0d0f17">
+<title>Tele Fácil</title>
+<style>
+:root{color-scheme:dark;--bg:#0d0f17;--card:#181b27;--line:#2a2f40;--txt:#f3f5fa;--dim:#a5adc0;--ac:#7dd3fc;--ink:#07202d;--bad:#fda4a4}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--txt);font:16px/1.45 system-ui,-apple-system,sans-serif;max-width:640px;margin:auto;
+ padding:calc(env(safe-area-inset-top) + 20px) 16px calc(env(safe-area-inset-bottom) + 96px)}
+h1{font-size:28px;line-height:1.15;letter-spacing:-.02em;text-wrap:balance}
+h2{font-size:17px;margin:28px 0 10px}
+p.sub,.dim{color:var(--dim)}
+p.sub{margin:4px 0 20px}
+.small{font-size:14px}
+.card{background:var(--card);border-radius:16px;padding:16px;margin-bottom:12px}
+.card p+button,.card p+.row{margin-top:14px}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+button:disabled{opacity:.5;cursor:default}
+.btn{display:block;width:100%;min-height:48px;padding:10px 16px;border-radius:12px;font-weight:600;background:#262b3b}
+.btn.main{background:var(--ac);color:var(--ink)}
+.btn.bad{color:var(--bad)}
+.btn+.btn{margin-top:8px}
+.meter{display:flex;justify-content:space-between;gap:12px;font-variant-numeric:tabular-nums}
+.bar{height:8px;border-radius:4px;background:var(--line);overflow:hidden;margin:8px 0 18px}
+.bar:last-child{margin-bottom:0}
+.bar i{display:block;height:100%;background:var(--ac);border-radius:4px}
+nav{position:fixed;z-index:2;inset:auto 0 0;background:#12141ef2;border-top:1px solid var(--line);
+ padding:6px 8px calc(env(safe-area-inset-bottom) + 6px)}
+nav div{display:flex;max-width:640px;margin:auto}
+nav button{flex:1;min-height:52px;font-size:13px;color:var(--dim);border-radius:12px;display:grid;place-items:center;gap:2px;padding:6px 0}
+nav button[aria-current=page]{color:var(--ac)}
+nav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+input[type=search]{font:inherit;width:100%;min-height:48px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--txt);padding:0 14px;-webkit-appearance:none}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}
+.ph{position:relative;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:#262b3b}
+.ph>button:first-child{position:absolute;inset:0;width:100%;padding:0}
+.ph img{width:100%;height:100%;object-fit:cover;display:block}
+.ph.on{outline:3px solid var(--ac);outline-offset:2px}
+.del{position:absolute;right:0;top:0;width:44px;height:44px;display:grid;place-items:center}
+.del i{width:28px;height:28px;border-radius:50%;background:#000a;display:grid;place-items:center;font:20px/1 system-ui}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{min-height:44px;padding:0 14px;border-radius:12px;background:#262b3b;font-size:15px}
+.chips button[aria-pressed=true]{background:var(--txt);color:var(--bg);font-weight:600}
+.chips .c{width:44px;padding:0;border-radius:50%;border:1px solid #ffffff40}
+.chips .c[aria-pressed=true]{outline:3px solid var(--ac);outline-offset:2px}
+.card h3{font-size:15px;margin:18px 0 8px}
+.card h3:first-child{margin-top:0}
+.mv{width:44px;height:44px;flex:none;font-size:20px;color:var(--ac);border-radius:12px}
+li:has(.mv) {gap:6px}
+li:has(.mv) .n{margin-left:6px}
+.see{position:sticky;bottom:calc(env(safe-area-inset-bottom) + 84px);box-shadow:0 8px 24px #0008;margin-top:16px}
+.seg{display:flex;gap:6px;margin:12px 0}
+.seg button{flex:1;min-height:44px;border-radius:12px;background:var(--card);font-size:14px;color:var(--dim)}
+.seg button[aria-pressed=true]{background:var(--txt);color:var(--bg);font-weight:600}
+ul{list-style:none;padding:0}
+ul+.btn{margin-top:14px}
+li .n .lnk{padding:0}
+#view>.dim.small{margin-top:14px;overflow-wrap:anywhere}
+li{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+li:last-child{border:0}
+li img{width:44px;height:44px;border-radius:10px;flex:none;object-fit:contain;background:#262b3b}
+li .n{flex:1;min-width:0;text-align:left}
+li .n b{display:block;font-weight:600;overflow-wrap:anywhere}
+li .n span{display:block;font-size:14px;color:var(--dim)}
+.sw{flex:none;width:52px;height:44px;display:grid;place-items:center}
+.sw i{width:50px;height:30px;border-radius:15px;background:#3a4055;position:relative;transition:background .15s}
+.sw i:after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:transform .15s}
+.sw[aria-checked=true] i{background:#2389b8}
+.sw[aria-checked=true] i:after{transform:translateX(20px)}
+.lnk{color:var(--ac);min-height:44px;padding:0 4px;font-size:15px}
+dialog{border:0;padding:0;margin:auto auto 0;width:100%;max-width:640px;max-height:85vh;color:inherit;background:var(--card);border-radius:20px 20px 0 0}
+dialog::backdrop{background:#000a}
+dialog div{padding:22px 18px calc(env(safe-area-inset-bottom) + 18px)}
+dialog h3{font-size:20px;line-height:1.25}
+dialog p{color:var(--dim);margin:8px 0 18px;white-space:pre-line;overflow-wrap:anywhere}
+#msg{position:fixed;z-index:3;left:16px;right:16px;bottom:calc(env(safe-area-inset-bottom) + 88px);max-width:608px;margin:auto;
+ background:var(--txt);color:var(--bg);border-radius:12px;padding:12px 16px;font-weight:500}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main id="view" aria-live="off"></main>
+<div id="msg" role="status" hidden></div>
+<dialog id="dlg"><div><h3></h3><p></p><button class="btn" id="yes"></button><button class="btn" id="no">Cancelar</button></div></dialog>
+<nav aria-label="Secciones"><div>
+<button data-t="resumen"><svg viewBox="0 0 24 24"><path d="M4 18a9 9 0 1 1 16 0M12 14l4-5"/></svg>Resumen</button>
+<button data-t="apps"><svg viewBox="0 0 24 24"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg>Apps</button>
+<button data-t="pantalla"><svg viewBox="0 0 24 24"><path d="M3 5h18v12H3zM8 21h8"/></svg>Inicio</button>
+<button data-t="restaurar"><svg viewBox="0 0 24 24"><path d="M4 5v5h5M4.5 10a8 8 0 1 1-.3 4"/></svg>Restaurar</button>
+</div></nav>
+<script>
+const code = new URLSearchParams(location.search).get('c') || '';
+const $ = s => document.querySelector(s), view = $('#view');
+let tab = 'resumen', st = null, apps = null, home = null, junk = null, part = 'fondo', group = 'quitar', find = '', busy = false, timer;
+
+function el(tag, props = {}, ...kids) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(props))
+    k.startsWith('on') ? e.addEventListener(k.slice(2), v) : k in e && !k.includes('-') ? e[k] = v : e.setAttribute(k, v);
+  e.append(...kids.filter(x => x != null && x !== false));
+  return e;
+}
+async function api(path, method = 'GET', body) {
+  let r;
+  try { r = await fetch('/api/' + path, {method, body, headers: {'X-Codigo': code}}); }
+  catch { throw Error('No llego a la tele. Comprueba que Tele Fácil sigue abierta y que estás en el mismo WiFi.'); }
+  if (r.status == 403) throw Error('El código ha cambiado. Escanea otra vez el QR de la tele.');
+  const j = await r.json();
+  if (!r.ok) throw Error(j.error || 'No se pudo completar');
+  return j;
+}
+function say(t, ms = 4000) {
+  const m = $('#msg'); clearTimeout(timer);
+  m.textContent = t; m.hidden = !t;
+  if (ms) timer = setTimeout(() => m.hidden = true, ms);
+}
+function ask(title, text, yes, bad) {
+  const d = $('#dlg');
+  d.querySelector('h3').textContent = title; d.querySelector('p').textContent = text;
+  $('#yes').textContent = yes; $('#yes').className = 'btn ' + (bad ? 'bad' : 'main');
+  d.showModal();
+  return new Promise(ok => {
+    d.returnValue = '';
+    $('#yes').onclick = () => d.close('si'); $('#no').onclick = () => d.close('');
+    d.onclick = e => { if (e.target == d) d.close(''); };
+    d.onclose = () => ok(d.returnValue == 'si');
+  });
+}
+async function act(path, doing, done) {
+  if (busy) return;
+  busy = true; draw(); say(doing, 0);
+  try {
+    const r = await api(path, 'POST');
+    st = apps = home = junk = null;
+    say(typeof done == 'function' ? done(r) : done, 5000);
+  } catch (e) { say(e.message, 7000); }
+  busy = false;
+  await load();
+}
+async function load() {
+  draw();
+  try {
+    if (tab == 'resumen' || tab == 'pantalla') home = home || await api('inicio');
+    if (tab == 'resumen') junk = junk || await api('sobrantes');
+    if (tab == 'apps') apps = apps || (await api('apps')).sort((a, b) => b.bytes - a.bytes);
+    else st = st || await api('estado');
+    draw();
+  } catch (e) {
+    view.replaceChildren(el('h1', {}, 'Sin conexión con la tele'), el('p', {className: 'sub'}, e.message),
+      el('button', {className: 'btn main', onclick: load}, 'Reintentar'));
+  }
+}
+const size = b => b >= 1e9 ? (b / 1e9).toLocaleString('es', {maximumFractionDigits: 1}) + ' GB' : Math.round(b / 1e6) + ' MB';
+const plural = (n, a, b) => n + ' ' + (n == 1 ? a : b);
+const btn = (t, f, c = '') => el('button', {className: 'btn ' + c, onclick: f, disabled: busy}, t);
+const card = (...k) => el('div', {className: 'card'}, ...k);
+const text = (t, c = '') => el('p', {className: c}, t);
+const icon = p => el('img', {alt: '', loading: 'lazy', src: '/icono?p=' + encodeURIComponent(p) + '&c=' + encodeURIComponent(code), onerror: e => e.target.src = 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=='});
+function meter(name, free, total) {
+  return [el('div', {className: 'meter'}, el('span', {}, name), el('span', {className: 'dim'}, size(free) + ' libres de ' + size(total))),
+    el('div', {className: 'bar'}, (() => { const i = el('i'); i.style.width = 100 * (1 - free / total) + '%'; return i; })())];
+}
+const head = (t, s) => [el('h1', {}, t), el('p', {className: 'sub'}, s)];
+
+const pages = {
+  resumen() {
+    const rec = st.recomendadas;
+    return [...head(st.modelo, 'Android ' + st.android),
+      card(...meter('Memoria', st.ramLibre, st.ramTotal), ...meter('Almacenamiento', st.discoLibre, st.discoTotal)),
+      el('h2', {}, 'Limpieza'),
+      card(text('Cierra las apps que no estás usando y vacía las cachés. No cierra sesiones ni borra ajustes.'),
+        btn('Limpiar ahora', () => act('todo', 'Limpiando…', r => 'Recuperado: ' + size(r.ram) + ' de memoria y ' + size(r.disco) + ' de almacenamiento'), 'main')),
+      !home.falta && card(el('h3', {}, 'Limpieza automática de memoria'), choice('limpieza'),
+        el('p', {className: 'dim small', style: 'margin-top:12px'}, 'La hace Inicio, aunque cierres la depuración. Las apps que estén sonando no se cierran.')),
+      junk.length > 0 && card(text(plural(junk.length, 'instalador descargado', 'instaladores descargados') + ' en la tele: ' + size(junk.reduce((n, f) => n + f.bytes, 0)) + '.'),
+        btn('Borrar instaladores', async () => {
+          if (await ask('¿Borrar estos archivos?', junk.map(f => f.nombre).join('\n') + '\n\nLas apps instaladas se quedan. Los archivos no se pueden recuperar.', 'Borrar', true))
+            act('sobrantes', 'Borrando…', 'Instaladores borrados');
+        })),
+      el('h2', {}, 'Publicidad y velocidad'),
+      card(text(rec.length ? 'Hay ' + plural(rec.length, 'app', 'apps') + ' de publicidad, sugerencias o seguimiento.' : 'No queda publicidad ni seguimiento conocido por quitar.'),
+        rec.length > 0 && btn('Quitar ' + plural(rec.length, 'app', 'apps'), async () => {
+          if (await ask('¿Quitar estas apps?', rec.map(a => a.nombre).join('\n') + '\n\nSe desactivan sin borrarse. Puedes recuperarlas en Restaurar.', 'Quitar'))
+            act('limpiar', 'Quitando apps…', r => 'Quitadas: ' + plural(r.quitadas, 'app', 'apps'));
+        })),
+      card(text(st.rapida ? 'Las animaciones van al doble de velocidad.' : 'Animaciones más cortas: la tele responde antes.'),
+        st.rapida ? btn('Volver a la velocidad original', () => act('normal', 'Cambiando…', 'Velocidad original'))
+          : btn('Acelerar animaciones', () => act('rapida', 'Cambiando…', 'Animaciones aceleradas')))];
+  },
+  apps() {
+    const list = el('ul');
+    const fill = () => {
+      const q = find.trim().toLowerCase();
+      const show = apps.filter(a => q ? (a.nombre + ' ' + a.p).toLowerCase().includes(q) : a.grupo == group);
+      list.replaceChildren(...show.map(row));
+      if (!show.length) list.append(el('li', {className: 'dim'}, q ? 'Ninguna app coincide.' : 'No hay apps en este grupo.'));
+    };
+    const search = el('input', {type: 'search', placeholder: 'Buscar app', 'aria-label': 'Buscar app', value: find, oninput: e => { find = e.target.value; fill(); }});
+    const seg = el('div', {className: 'seg'}, ...[['quitar', 'Prescindibles'], ['opcional', 'Opcionales'], ['bloqueada', 'Protegidas']].map(([g, t]) =>
+      el('button', {'aria-pressed': String(g == group), onclick: () => { group = g; find = ''; draw(); }}, t)));
+    fill();
+    return [...head('Apps', 'Apagar una app la quita de en medio sin borrarla.'), search, seg, list];
+  },
+  pantalla() {
+    if (!st.launcher || home.falta) return [...head('Pantalla de inicio', st.launcher ? 'Actualiza Inicio para personalizarla desde aquí.' : 'Ahora usas ' + st.inicio + '.'), ...pages.instalar()];
+    const seg = el('div', {className: 'seg'}, ...[['fondo', 'Fondo'], ['estilo', 'Estilo'], ['orden', 'Apps'], ['instalar', 'Más']].map(([g, t]) =>
+      el('button', {'aria-pressed': String(g == part), onclick: () => { part = g; draw(); }}, t)));
+    return [...head('Pantalla de inicio', 'Los cambios se aplican al momento.'), seg, ...pages[part](),
+      part != 'instalar' && btn('Ver en la tele', () => quick('ver', 'La tele muestra tu pantalla de inicio'), 'see')];
+  },
+  fondo() {
+    const file = el('input', {type: 'file', accept: 'image/*', multiple: true, hidden: true, onchange: e => upload([...e.target.files])});
+    return [file, btn('Añadir fotos', () => file.click(), 'main'),
+      home.fotos.length > 0 && el('div', {className: 'grid'}, ...home.fotos.map((f, i) => el('div', {className: 'ph' + (home.fondo == 'foto:' + f ? ' on' : '')},
+        el('button', {'aria-label': 'Usar la foto ' + (i + 1), 'aria-pressed': String(home.fondo == 'foto:' + f), onclick: () => set({fondo: 'foto:' + f}, 'fondo?p=foto:' + f)},
+          el('img', {alt: '', loading: 'lazy', src: '/foto?p=' + f + '&c=' + encodeURIComponent(code)})),
+        el('button', {className: 'del', 'aria-label': 'Borrar la foto ' + (i + 1), onclick: async () => {
+          if (await ask('¿Borrar esta foto de la tele?', 'En tu móvil no se borra nada.', 'Borrar', true)) act('borrar?p=' + f, 'Borrando…', 'Foto borrada');
+        }}, el('i', {}, '×'))))),
+      el('p', {className: 'dim small', style: 'margin:12px 0'}, home.fotos.length + ' de ' + home.maximo + ' fotos. Al pasar del máximo se borra la más antigua.'),
+      card(el('h3', {}, 'Color liso'), el('div', {className: 'chips'}, ...COLORS.map(([c, n]) => swatch(c, n, home.fondo == (c == '0d0f17' ? 'liso' : 'color:' + c),
+        () => { const v = c == '0d0f17' ? 'liso' : 'color:' + c; set({fondo: v}, 'fondo?p=' + v); }))),
+        el('h3', {}, 'Oscurecer el fondo'), choice('oscuro'))];
+  },
+  estilo() {
+    const now = home.estilo;
+    return [card(el('h3', {}, 'Modelos'), el('div', {className: 'chips'}, ...Object.entries(MODELS).map(([n, m]) =>
+        el('button', {'aria-pressed': String(Object.keys(m).every(k => now[k] == m[k])), onclick: () => model(n, m)}, n)))),
+      card(el('h3', {}, 'Posición de las apps'), choice('posicion'), el('h3', {}, 'Forma'), choice('formato'),
+        el('h3', {}, 'Tamaño'), choice('tamano'), now.formato != 'circulo' && el('h3', {}, 'Esquinas'), now.formato != 'circulo' && choice('esquinas')),
+      card(el('h3', {}, 'Letra'), choice('letra'), el('h3', {}, 'Tamaño de la letra'), choice('texto'), el('h3', {}, 'Nombre de las apps'), choice('nombres')),
+      card(el('h3', {}, 'Color de selección'), el('div', {className: 'chips'}, ...home.opciones.color.map(c =>
+        swatch(c, ACCENT[c] || c, now.color == c, () => style('color', c))))),
+      card(...['saludo', 'titulo', 'tiempo'].flatMap(k => [el('h3', {}, SHOW[k]), choice(k)]))];
+  },
+  orden() {
+    const save = list => set({puestas: list, resto: [...home.puestas, ...home.resto].filter(a => !list.includes(a)).sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'))},
+      'orden?p=' + list.map(a => a.p).join(','));
+    const L = home.puestas;
+    const move = (i, d) => { const n = [...L]; [n[i], n[i + d]] = [n[i + d], n[i]]; save(n); };
+    return [el('h2', {}, 'En la pantalla de inicio'),
+      el('ul', {}, ...L.map((a, i) => el('li', {}, icon(a.p), el('div', {className: 'n'}, el('b', {}, a.nombre)),
+        el('button', {className: 'mv', disabled: i == 0, 'aria-label': 'Subir ' + a.nombre, onclick: () => move(i, -1)}, '↑'),
+        el('button', {className: 'mv', disabled: i == L.length - 1, 'aria-label': 'Bajar ' + a.nombre, onclick: () => move(i, 1)}, '↓'),
+        el('button', {className: 'lnk', 'aria-label': 'Quitar ' + a.nombre + ' del inicio', onclick: () => save(L.filter(x => x != a))}, 'Quitar')))),
+      home.resto.length > 0 && el('h2', {}, 'Otras apps'),
+      el('ul', {}, ...home.resto.map(a => el('li', {}, icon(a.p), el('div', {className: 'n'}, el('b', {}, a.nombre)),
+        el('button', {className: 'lnk', 'aria-label': 'Añadir ' + a.nombre + ' al inicio', onclick: () => save([...L, a])}, 'Añadir'))))];
+  },
+  instalar() {
+    return [
+      card(text('Inicio es una pantalla sin anuncios: tus apps, el tiempo y tus fotos de fondo.'),
+        btn(st.launcher ? 'Reinstalar o actualizar' : 'Instalar Inicio', async () => {
+          if (st.launcher || await ask('¿Cambiar la pantalla de inicio?', 'Se instala Inicio y se desactiva la pantalla actual. Puedes volver cuando quieras.', 'Instalar'))
+            act('launcher', 'Instalando…', 'Listo. Pulsa el botón Inicio del mando.');
+        }, st.launcher ? '' : 'main')),
+      st.cambios.some(c => c.tipo == 'inicio') && card(text('Vuelve a la pantalla que traía la tele. Lo demás se queda como está.'),
+        btn('Volver a la original', async () => {
+          if (await ask('¿Volver a la pantalla original?', 'Inicio seguirá instalada, pero la tele abrirá la de antes.', 'Volver'))
+            act('inicio-original', 'Cambiando…', 'Pantalla original recuperada');
+        }))];
+  },
+  restaurar() {
+    const c = st.cambios;
+    return [...head('Restaurar', c.length ? plural(c.length, 'cambio', 'cambios') + ' respecto al original.' : 'La tele está como al principio.'),
+      c.length > 0 && el('ul', {}, ...c.map(x => el('li', {}, x.p && icon(x.p),
+        el('div', {className: 'n'}, el('b', {}, x.nombre), el('span', {}, x.tipo == 'app' ? (x.quitada ? 'App apagada' : 'App encendida') : 'Cambiado')),
+        x.tipo == 'app' && x.quitada && el('button', {className: 'lnk', disabled: busy, 'aria-label': 'Recuperar ' + x.nombre,
+          onclick: () => act('poner?p=' + encodeURIComponent(x.p), 'Recuperando…', x.nombre + ' recuperada')}, 'Recuperar')))),
+      c.length > 0 && btn('Restaurar todo', async () => {
+        if (await ask('¿Dejar la tele como estaba?', 'Vuelven las apps apagadas, la pantalla de inicio y los ajustes originales, también la publicidad.\n\nConservas cuentas, sesiones, WiFi y las apps que hayas instalado.', 'Restaurar todo'))
+          act('restaurar', 'Restaurando…', r => r.pendiente.length ? 'Casi todo restaurado. Pendiente: ' + r.pendiente.join(', ') : 'La tele está como al principio');
+      }, 'main'),
+      st.faltan.length > 0 && text('No se pueden recuperar desde aquí porque se desinstalaron: ' + st.faltan.join(', '), 'dim small'),
+      el('h2', {}, 'Al terminar'),
+      card(text('Cierra la depuración para que nadie pueda modificar la tele. El panel dejará de funcionar hasta que la actives de nuevo.'),
+        btn('Cerrar la depuración', async () => {
+          if (!await ask('¿Cerrar la depuración?', 'Para usar este panel otra vez tendrás que activarla con el mando.', 'Cerrar')) return;
+          try { await api('cerrar', 'POST'); } catch (e) { say(e.message, 7000); return; }
+          view.replaceChildren(...head('Todo listo', 'La depuración se está cerrando. Ya puedes salir de Tele Fácil en la tele.'));
+          say('');
+        }))];
+  }
+};
+const COLORS = [['0d0f17', 'Noche'], ['10233f', 'Azul'], ['0f2e26', 'Verde'], ['3a1420', 'Granate'], ['2a1a40', 'Morado'], ['2b2d33', 'Grafito'], ['000000', 'Negro']];
+const ACCENT = {ffffff: 'Blanco', '7dd3fc': 'Celeste', '86efac': 'Verde', fcd34d: 'Amarillo', f9a8d4: 'Rosa', fdba74: 'Naranja'};
+const SHOW = {saludo: 'Saludo y fecha', titulo: 'Nombre grande de la app', tiempo: 'El tiempo'};
+const NAMES = {si: 'Mostrar', no: 'Ocultar', abajo: 'Abajo', centro: 'Centro', ancha: 'Ancha', cuadrada: 'Cuadrada', circulo: 'Círculo',
+  condensada: 'Condensada', clasica: 'Clásica', informal: 'Informal', normal: 'Normal', grande: 'Grande', pequeno: 'Pequeño', redondas: 'Redondas', suaves: 'Rectas',
+  maximas: 'Muy redondas', foco: 'Al seleccionar', siempre: 'Siempre', 0: 'Nada', 25: 'Un poco', 50: 'Mucho'};
+const CLEAN = {no: 'Nunca', diaria: 'Una vez al día', siempre: 'Al volver al inicio'};
+const base = {posicion: 'abajo', formato: 'ancha', tamano: 'normal', esquinas: 'redondas', letra: 'normal', texto: 'normal', nombres: 'foco', oscuro: '0', saludo: 'si', titulo: 'si', tiempo: 'si'};
+const MODELS = {
+  'Clásico': base,
+  'Cine': {...base, tamano: 'grande', esquinas: 'suaves', letra: 'condensada', oscuro: '25', saludo: 'no'},
+  'Minimalista': {...base, posicion: 'centro', formato: 'circulo', titulo: 'no', saludo: 'no', tiempo: 'no'},
+  'Familiar': {...base, formato: 'cuadrada', tamano: 'grande', texto: 'grande', nombres: 'siempre', titulo: 'no'}};
+const choice = k => el('div', {className: 'chips'}, ...home.opciones[k].map(v =>
+  el('button', {'aria-pressed': String(home.estilo[k] == v), onclick: () => style(k, v)}, (k == 'limpieza' ? CLEAN : NAMES)[v] || v)));
+const swatch = (c, name, on, f) => { const b = el('button', {className: 'c', title: name, 'aria-label': name, 'aria-pressed': String(on), onclick: f}); b.style.background = '#' + c; return b; };
+const style = (k, v) => set({estilo: {...home.estilo, [k]: v}}, 'estilo?p=' + k + '%3D' + v);
+let queue = Promise.resolve();
+/* Cambios rápidos: se ven ya en el móvil y se envían a la tele en orden. */
+function set(change, ...paths) {
+  home = {...home, ...change}; draw();
+  queue = queue.then(async () => { for (const p of paths) await api(p, 'POST'); })
+    .catch(async e => { say(e.message, 7000); home = null; await load(); });
+  return queue;
+}
+function model(name, m) {
+  set({estilo: {...home.estilo, ...m}}, ...Object.entries(m).filter(([k, v]) => home.estilo[k] != v).map(([k, v]) => 'estilo?p=' + k + '%3D' + v));
+}
+async function quick(path, done) { try { await queue; await api(path, 'POST'); say(done); } catch (e) { say(e.message, 7000); } }
+async function shrink(file) {
+  const src = URL.createObjectURL(file), img = new Image();
+  try {
+    img.src = src; await img.decode();
+    const W = home.ancho, H = home.alto, k = Math.max(W / img.naturalWidth, H / img.naturalHeight), c = document.createElement('canvas');
+    c.width = W; c.height = H;
+    const w = img.naturalWidth * k, h = img.naturalHeight * k;
+    c.getContext('2d').drawImage(img, (W - w) / 2, (H - h) / 2, w, h);
+    return await new Promise((ok, no) => c.toBlob(b => b ? ok(b) : no(Error()), 'image/jpeg', .92));
+  } catch { throw Error('No se pudo abrir ' + file.name); }
+  finally { URL.revokeObjectURL(src); }
+}
+async function upload(files) {
+  if (busy || !files.length) return;
+  busy = true; draw();
+  let sent = 0, fail = '';
+  for (const f of files) {
+    say('Enviando foto ' + (sent + 1) + ' de ' + files.length + '…', 0);
+    try { await api('subir', 'POST', await shrink(f)); sent++; } catch (e) { fail = e.message; }
+  }
+  busy = false; home = null;
+  await load();
+  say(fail || (sent == 1 ? 'Foto enviada. Ya es tu fondo.' : sent + ' fotos enviadas'), fail ? 7000 : 4000);
+}
+function row(a) {
+  const lock = a.grupo == 'bloqueada';
+  return el('li', {}, icon(a.p),
+    el('div', {className: 'n'}, el('b', {}, a.nombre), el('span', {}, [a.nota, a.bytes > 1e6 && size(a.bytes)].filter(Boolean).join(' · ')),
+      a.desinstalable && el('button', {className: 'lnk', disabled: busy, onclick: async () => {
+        if (await ask('¿Desinstalar ' + a.nombre + '?', 'Se borran la app, su sesión y sus datos. Esto no se puede deshacer.\n\nSi solo quieres quitarla de en medio, apágala.', 'Desinstalar', true))
+          act('desinstalar?p=' + encodeURIComponent(a.p), 'Desinstalando…', a.nombre + ' desinstalada');
+      }}, 'Desinstalar')),
+    (!lock || !a.activa) && el('button', {className: 'sw', role: 'switch', 'aria-checked': String(a.activa), 'aria-label': a.nombre, disabled: busy,
+      onclick: () => a.activa ? act('quitar?p=' + encodeURIComponent(a.p), 'Apagando…', a.nombre + ' apagada')
+        : act('poner?p=' + encodeURIComponent(a.p), 'Encendiendo…', a.nombre + ' encendida')}, el('i')));
+}
+function draw() {
+  document.querySelectorAll('nav button').forEach(b => b.dataset.t == tab ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
+  if (tab == 'apps' ? !apps : !st || ((tab == 'resumen' || tab == 'pantalla') && !home) || (tab == 'resumen' && !junk)) {
+    if (!busy) view.replaceChildren(el('p', {className: 'dim'}, 'Leyendo la tele…'));
+    return;
+  }
+  view.replaceChildren(...pages[tab]().filter(Boolean));
+}
+document.querySelectorAll('nav button').forEach(b => b.onclick = () => {
+  if (busy) return;
+  tab = b.dataset.t; scrollTo(0, 0); load();
+});
+load();
+</script>
+</body>
+</html>

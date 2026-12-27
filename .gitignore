@@ -1,0 +1,15 @@
+# Solo se publica lo que está en esta lista
+/*
+!/.gitignore
+!/README.md
+!/docs/
+!/launcher-tv/
+!/tele-facil/
+build/
+.gradle/
+.idea/
+local.properties
+.DS_Store
+*.apk
+*.keystore
+/tele-facil/copias/
