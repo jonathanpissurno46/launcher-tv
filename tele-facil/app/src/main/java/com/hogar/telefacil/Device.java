@@ -155,8 +155,48 @@ final class Device implements Shell {
         int n = 0;
         for (String p : Catalog.REMOVE.keySet())
             if (Backup.set(now, "instaladas").contains(p) && !active.contains(p)
-                    && !Backup.set(now, "desactivadas").contains(p)) { turnOff(p); n++; }
+                    && !Backup.set(now, "desactivadas").contains(p))
+                try { turnOff(p); n++; } catch (Denied ignored) { } // esa se queda; las demás siguen
         return n;
+    }
+
+    interface Progress { void step(String text); }
+
+    /** Todo de una vez, para quien no quiera decidir. Si un paso falla, los demás siguen. */
+    synchronized Map<String, Object> optimize(boolean home, Progress on) throws IOException {
+        Backup.original(this, backup);
+        long before = os.space()[0];
+        List<Object> done = new ArrayList<>(), failed = new ArrayList<>();
+        // Primero la pantalla: así la anterior deja de estar en uso y se puede quitar si es publicidad.
+        if (home) try {
+            on.step("Poniendo la pantalla sin anuncios…");
+            installLauncher();
+            done.add("Pantalla de inicio sin anuncios");
+        } catch (IOException e) { failed.add("No se pudo cambiar la pantalla de inicio"); }
+        try {
+            on.step("Quitando publicidad y seguimiento…");
+            int n = disableRecommended();
+            done.add(n == 0 ? "No quedaba publicidad por quitar" : n == 1 ? "1 app de publicidad o seguimiento apagada"
+                    : n + " apps de publicidad o seguimiento apagadas");
+        } catch (IOException e) { failed.add("No se pudo quitar la publicidad"); }
+        try {
+            on.step("Acelerando la tele…");
+            animations(true);
+            done.add("Animaciones más rápidas");
+        } catch (IOException e) { failed.add("No se pudieron acelerar las animaciones"); }
+        try {
+            String s = os.launcher("estado", "");
+            if (s != null) {
+                if (s.contains("\"limpieza\":\"no\"")) os.launcher("estilo", "limpieza=60");
+                done.add("Limpieza de memoria automática");
+            }
+        } catch (IOException e) { failed.add("No se pudo programar la limpieza automática"); }
+        try {
+            on.step("Limpiando memoria y cachés…");
+            cleanAll();
+            done.add("Memoria y cachés limpias");
+        } catch (IOException e) { failed.add("No se pudo limpiar la memoria"); }
+        return Json.map("hecho", done, "fallos", failed, "antes", before, "ahora", os.space()[0]);
     }
 
     private void turnOff(String p) throws IOException {
@@ -223,6 +263,13 @@ final class Device implements Shell {
     synchronized void deleteJunk() throws IOException {
         run(JUNK + "-exec rm -f {} + 2>/dev/null");
         if (!junk().isEmpty()) throw new Denied("No se pudieron borrar todos");
+    }
+
+    /** Pasa del QR a la pantalla de inicio. Si en la tele se está viendo otra cosa, no la interrumpe. */
+    synchronized boolean showHomeIfIdle() throws IOException {
+        if (!run("dumpsys activity activities | grep -iE 'resumedActivity'").contains(Catalog.SELF + "/")) return false;
+        showHome();
+        return true;
     }
 
     /** Muestra la pantalla de inicio en la tele sin cortar el panel. */

@@ -22,10 +22,10 @@ final class Catalog {
         REMOVE.put("com.google.android.feedback", "Envío de comentarios a Google");
         REMOVE.put("com.xiaomi.floatingframe", "Modo exposición de tienda");
         REMOVE.put("fusion.android.tv.demo", "Vídeos de demostración de tienda");
+        REMOVE.put("com.google.android.music", "Google Play Música: el servicio ya cerró");
         OPTIONAL.put("com.mitv.dream", "Salvapantallas de Xiaomi");
         OPTIONAL.put("com.google.android.videos", "Google TV / Play Películas");
         OPTIONAL.put("com.google.android.play.games", "Juegos de Google");
-        OPTIONAL.put("com.google.android.music", "Google Play Música, servicio cerrado");
         OPTIONAL.put("com.google.android.youtube.tv", "Vídeos");
         OPTIONAL.put("com.google.android.youtube.tvmusic", "Música");
         OPTIONAL.put("com.netflix.ninja", "Series y películas");

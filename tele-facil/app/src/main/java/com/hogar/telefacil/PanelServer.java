@@ -113,8 +113,10 @@ final class PanelServer {
                 case "quitar": tv.disable(p); return Json.map();
                 case "poner": tv.enable(p); return Json.map();
                 case "desinstalar": tv.uninstall(p); return Json.map();
+                case "optimizar": return tv.optimize(p.equals("inicio"), t -> { });
                 case "limpiar": return Json.map("quitadas", tv.disableRecommended());
                 case "estilo": case "orden": case "fondo": case "borrar": return launcher(what, p);
+                case "ver-directo": return Json.map("vista", tv.showHomeIfIdle());
                 case "ver": tv.showHome(); return Json.map();
                 case "todo": return tv.cleanAll();
                 case "sobrantes": tv.deleteJunk(); return Json.map();

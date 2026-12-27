@@ -131,8 +131,9 @@ function say(t, ms = 4000) {
   m.textContent = t; m.hidden = !t;
   if (ms) timer = setTimeout(() => m.hidden = true, ms);
 }
-function ask(title, text, yes, bad) {
+function ask(title, text, yes, bad, only) {
   const d = $('#dlg');
+  $('#no').hidden = !!only;
   d.querySelector('h3').textContent = title; d.querySelector('p').textContent = text;
   $('#yes').textContent = yes; $('#yes').className = 'btn ' + (bad ? 'bad' : 'main');
   d.showModal();
@@ -167,6 +168,21 @@ async function load() {
       el('button', {className: 'btn main', onclick: load}, 'Reintentar'));
   }
 }
+async function optimize(withHome) {
+  const rec = st.recomendadas;
+  if (busy || !await ask('¿Optimizar esta tele?', [
+    withHome && !st.launcher && '• Pone una pantalla de inicio sin anuncios',
+    rec.length ? '• Apaga: ' + rec.map(a => a.nombre).join(', ') : '• Comprueba que no quede publicidad conocida',
+    '• Acelera las animaciones', '• Limpia la memoria y las cachés'].filter(Boolean).join('\n')
+    + '\n\nTus apps y cuentas se quedan. Puedes deshacerlo en Restaurar.', 'Optimizar')) return;
+  busy = true; draw(); say('Optimizando la tele. Puede tardar un minuto…', 0);
+  let r, fail;
+  try { r = await api('optimizar' + (withHome ? '?p=inicio' : ''), 'POST'); st = apps = home = junk = null; } catch (e) { fail = e.message; }
+  busy = false; say(fail || '', 7000);
+  await load();
+  if (r) ask(r.fallos.length ? 'Optimizada, con avisos' : 'Tu tele está optimizada',
+    [...r.hecho.map(t => '✓ ' + t), ...r.fallos.map(t => '✗ ' + t)].join('\n') + '\n\nMemoria libre: antes ' + size(r.antes) + ', ahora ' + size(r.ahora) + '.', 'Vale', false, true);
+}
 const size = b => b >= 1e9 ? (b / 1e9).toLocaleString('es', {maximumFractionDigits: 1}) + ' GB' : Math.round(b / 1e6) + ' MB';
 const plural = (n, a, b) => n + ' ' + (n == 1 ? a : b);
 const btn = (t, f, c = '') => el('button', {className: 'btn ' + c, onclick: f, disabled: busy}, t);
@@ -183,10 +199,13 @@ const pages = {
   resumen() {
     const rec = st.recomendadas;
     return [...head(st.modelo, 'Android ' + st.android),
+      card(el('h3', {}, 'Optimizar mi tele'), text('Lo hace todo de una vez: quita la publicidad, acelera la tele y limpia la memoria. Tus apps se quedan.'),
+        btn('Optimizar', () => optimize(true), 'main'),
+        !st.launcher && btn('Optimizar sin cambiar la pantalla de inicio', () => optimize(false))),
       card(...meter('Memoria', st.ramLibre, st.ramTotal), ...meter('Almacenamiento', st.discoLibre, st.discoTotal)),
       el('h2', {}, 'Limpieza'),
       card(text('Cierra las apps que no estás usando y vacía las cachés. No cierra sesiones ni borra ajustes.'),
-        btn('Limpiar ahora', () => act('todo', 'Limpiando…', r => 'Recuperado: ' + size(r.ram) + ' de memoria y ' + size(r.disco) + ' de almacenamiento'), 'main')),
+        btn('Limpiar ahora', () => act('todo', 'Limpiando…', r => 'Recuperado: ' + size(r.ram) + ' de memoria y ' + size(r.disco) + ' de almacenamiento'))),
       !home.falta && card(el('h3', {}, 'Limpieza automática de memoria'), choice('limpieza'),
         el('p', {className: 'dim small', style: 'margin-top:12px'}, 'La hace Inicio, aunque cierres la depuración. No cierra lo que estés viendo ni lo que esté sonando. Las apps cerradas tardan un poco más en volver a abrirse.')),
       junk.length > 0 && card(text(plural(junk.length, 'instalador descargado', 'instaladores descargados') + ' en la tele: ' + size(junk.reduce((n, f) => n + f.bytes, 0)) + '.'),
@@ -202,7 +221,8 @@ const pages = {
         })),
       card(text(st.rapida ? 'Las animaciones van al doble de velocidad.' : 'Animaciones más cortas: la tele responde antes.'),
         st.rapida ? btn('Volver a la velocidad original', () => act('normal', 'Cambiando…', 'Velocidad original'))
-          : btn('Acelerar animaciones', () => act('rapida', 'Cambiando…', 'Animaciones aceleradas')))];
+          : btn('Acelerar animaciones', () => act('rapida', 'Cambiando…', 'Animaciones aceleradas'))),
+      el('h2', {}, 'Al terminar'), finish()];
   },
   apps() {
     const list = el('ul');
@@ -304,15 +324,16 @@ const pages = {
       }, 'main'),
       st.faltan.length > 0 && text('No se pueden recuperar desde aquí porque se desinstalaron: ' + st.faltan.join(', '), 'dim small'),
       el('h2', {}, 'Al terminar'),
-      card(text('Cierra la depuración para que nadie pueda modificar la tele. El panel dejará de funcionar hasta que la actives de nuevo.'),
-        btn('Cerrar la depuración', async () => {
-          if (!await ask('¿Cerrar la depuración?', 'Para usar este panel otra vez tendrás que activarla con el mando.', 'Cerrar')) return;
-          try { await api('cerrar', 'POST'); } catch (e) { say(e.message, 7000); return; }
-          view.replaceChildren(...head('Todo listo', 'La depuración se está cerrando. Ya puedes salir de Launcher TV en la tele.'));
-          say('');
-        }))];
+      finish()];
   }
 };
+const finish = () => card(text('Apaga la depuración USB y las opciones de desarrollador para que nadie pueda modificar la tele. Tus cambios se quedan.'),
+  btn('He terminado: proteger la tele', async () => {
+    if (!await ask('¿Proteger la tele?', 'Se apagan la depuración USB y las opciones de desarrollador. Tus cambios siguen funcionando.\n\nPara usar este panel otra vez tendrás que activarlas con el mando.', 'Proteger')) return;
+    try { await queue; await api('cerrar', 'POST'); } catch (e) { say(e.message, 7000); return; }
+    view.replaceChildren(...head('Tele protegida', 'La depuración y las opciones de desarrollador se están apagando. Ya puedes cerrar esta página.'));
+    say('');
+  }));
 const COLORS = [['0d0f17', 'Noche'], ['10233f', 'Azul'], ['0f2e26', 'Verde'], ['3a1420', 'Granate'], ['2a1a40', 'Morado'], ['2b2d33', 'Grafito'], ['000000', 'Negro']];
 const ACCENT = {ffffff: 'Blanco', '7dd3fc': 'Celeste', '86efac': 'Verde', fcd34d: 'Amarillo', f9a8d4: 'Rosa', fdba74: 'Naranja'};
 const BUTTON = {tdt: 'TDT', hdmi1: 'HDMI 1', hdmi2: 'HDMI 2', hdmi3: 'HDMI 3', hdmi4: 'HDMI 4', usb: 'USB', ajustes: 'Ajustes'};
@@ -435,6 +456,11 @@ function set(change, ...paths) {
 function model(name, m) {
   set({estilo: {...home.estilo, ...m}}, ...Object.entries(m).filter(([k, v]) => home.estilo[k] != v).map(([k, v]) => 'estilo?p=' + k + '%3D' + v));
 }
+/* Al entrar en Inicio, la tele deja el QR y enseña los cambios en directo. */
+async function live() {
+  if (tab != 'pantalla' || !st || !st.launcher || !home || home.falta) return;
+  try { if ((await api('ver-directo', 'POST')).vista) say('Mira la tele: los cambios se ven en directo'); } catch { }
+}
 async function quick(path, done) { try { await queue; await api(path, 'POST'); say(done); } catch (e) { say(e.message, 7000); } }
 async function shrink(file) {
   const src = URL.createObjectURL(file), img = new Image();
@@ -482,7 +508,7 @@ function draw() {
 }
 document.querySelectorAll('nav button').forEach(b => b.onclick = () => {
   if (busy) return;
-  tab = b.dataset.t; scrollTo(0, 0); load();
+  tab = b.dataset.t; scrollTo(0, 0); load().then(live);
 });
 load();
 </script>

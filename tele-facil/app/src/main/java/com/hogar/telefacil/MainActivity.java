@@ -20,12 +20,13 @@ public final class MainActivity extends Activity {
     private ExecutorService worker;
     private TextView status, address;
     private ImageView qr;
-    private Button action, unlink;
+    private Button action, optimize, unlink;
     /** Estáticos para que el panel sobreviva a la pantalla durante "Ver en la tele". */
     private static Device tv;
     private static volatile PanelServer server;
     private static String url;
     static volatile boolean preview;
+    private static volatile boolean optimizing;
 
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
@@ -44,6 +45,11 @@ public final class MainActivity extends Activity {
         action = button("Abrir los ajustes");
         action.setOnClickListener(v -> settings());
         col.addView(action, new LinearLayout.LayoutParams(-2, -2));
+        optimize = button("Optimizar mi tele");
+        optimize.setOnClickListener(v -> askOptimize());
+        LinearLayout.LayoutParams ol = new LinearLayout.LayoutParams(-2, -2);
+        ol.bottomMargin = dp(12);
+        col.addView(optimize, ol);
         unlink = button("Desvincular móviles");
         unlink.setOnClickListener(v -> { getPreferences(0).edit().remove("codigo").apply(); stopAll(); startAll(); });
         col.addView(unlink, new LinearLayout.LayoutParams(-2, -2));
@@ -61,13 +67,55 @@ public final class MainActivity extends Activity {
     }
 
     @Override protected void onStart() { super.onStart(); startAll(); }
-    @Override protected void onStop() { worker.shutdownNow(); if (!preview) stopPanel(); super.onStop(); }
+    @Override protected void onStop() { worker.shutdownNow(); if (!preview && !optimizing) stopPanel(); super.onStop(); }
+
+    private void askOptimize() {
+        String text = "• Apaga la publicidad, las sugerencias y el seguimiento conocidos\n"
+                + "• Acelera las animaciones\n• Limpia la memoria y las cachés\n\n"
+                + "Tus apps y cuentas se quedan. Hay una copia guardada: puedes deshacerlo desde el móvil, en Restaurar.";
+        AlertDialog.Builder b = new AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+                .setTitle("¿Optimizar esta tele?").setNegativeButton("Cancelar", null);
+        boolean ours = getPackageManager().resolveActivity(new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME),
+                android.content.pm.PackageManager.MATCH_DEFAULT_ONLY).activityInfo.packageName.equals(Catalog.LAUNCHER);
+        if (ours) b.setMessage(text).setPositiveButton("Optimizar", (d, w) -> optimize(true));
+        else b.setMessage("• Pone una pantalla de inicio sin anuncios\n" + text)
+                .setPositiveButton("Optimizar", (d, w) -> optimize(true))
+                .setNeutralButton("Mantener mi pantalla de inicio", (d, w) -> optimize(false));
+        AlertDialog d = b.create();
+        d.setOnShowListener(x -> d.getButton(AlertDialog.BUTTON_POSITIVE).requestFocus());
+        d.show();
+    }
+
+    /** Sigue aunque se salga de la app; al terminar cierra el panel si ya no se ve. */
+    private void optimize(boolean home) {
+        Device d = tv;
+        if (optimizing || d == null) return;
+        optimizing = true;
+        optimize.setEnabled(false);
+        new Thread(() -> {
+            String end;
+            try {
+                Map<String, Object> r = d.optimize(home, t -> show(t, url, false));
+                StringBuilder s = new StringBuilder("Listo. Tu tele está optimizada.\n");
+                for (Object t : (List<?>) r.get("hecho")) s.append("\n✓ ").append(t);
+                for (Object t : (List<?>) r.get("fallos")) s.append("\n✗ ").append(t);
+                end = s + "\n\nPulsa el botón Inicio del mando, o escanea el código para personalizarla.";
+            } catch (Exception e) { end = "No se pudo optimizar: " + e.getMessage(); }
+            optimizing = false;
+            String text = end;
+            runOnUiThread(() -> {
+                optimize.setEnabled(true);
+                show(text, url, false);
+                if (worker.isShutdown() && !preview) stopPanel();
+            });
+        }).start();
+    }
 
     private void startAll() {
         ExecutorService w = worker = Executors.newSingleThreadExecutor();
         preview = false;
         stopService(new Intent(this, KeepAlive.class));
-        if (server != null) { ready(); return; }
+        if (server != null) { if (!optimizing) ready(); return; }
         Platform os = new AndroidPlatform(getApplicationContext(), () ->
                 show("Acepta el aviso «¿Permitir depuración USB?» y marca «Permitir siempre».", null, false));
         Device d = tv = new Device(os, new File(getFilesDir(), "copia-original.properties"));
@@ -140,10 +188,11 @@ public final class MainActivity extends Activity {
         runOnUiThread(() -> {
             status.setText(msg);
             action.setVisibility(settings ? View.VISIBLE : View.GONE);
+            optimize.setVisibility(url != null ? View.VISIBLE : View.GONE);
             unlink.setVisibility(url != null ? View.VISIBLE : View.GONE);
             qr.setImageBitmap(url == null ? null : qrBitmap(url, dp(260)));
             address.setText(url == null ? "" : url.substring(7, url.indexOf('/', 7)));
-            (settings ? action : unlink).requestFocus();
+            (settings ? action : optimize).requestFocus();
         });
     }
 

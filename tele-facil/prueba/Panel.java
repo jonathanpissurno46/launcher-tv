@@ -82,6 +82,7 @@ public class Panel implements Platform {
     }
 
     public static void main(String[] a) throws Exception {
+        Thread.setDefaultUncaughtExceptionHandler((t, e) -> { e.printStackTrace(); System.exit(1); }); // no dejar el servidor colgado
         Prueba.all.clear(); Prueba.off.clear(); Prueba.set.clear();
         Prueba.all.addAll(Set.of("android", "com.google.android.gms", "com.google.android.tvlauncher", "com.google.android.backdrop",
                 "com.mitv.tvhome.atv", "com.xiaomi.floatingframe", "com.xiaomi.statistic", "com.google.android.feedback", "com.netflix.ninja", "com.mitv.dream"));
@@ -130,10 +131,18 @@ public class Panel implements Platform {
         want(200, "POST", "/api/sobrantes"); want(200, "GET", "/api/sobrantes"); Prueba.check(body.equals("[]"), body);
         want(200, "POST", "/api/estilo?p=formato%3Dcirculo"); Prueba.check(style.get("formato").equals("circulo"), "estilo");
         want(409, "POST", "/api/estilo?p=formato%3Dotro");
+        want(200, "POST", "/api/ver-directo"); Prueba.check(body.equals("{\"vista\":false}") && !seen, "no interrumpe");
         want(200, "POST", "/api/ver"); Prueba.check(seen, "sigue vivo");
         want(200, "GET", "/api/inicio"); Prueba.check(body.contains("\"formato\":\"circulo\""), body);
         Prueba.check(send("secreto", new byte[]{(byte) 255, (byte) 0xD8, 1}) == 200 && photos.size() == 3, "foto");
         Prueba.check(send("secreto", new byte[]{1, 2, 3}) == 409 && send("mal", new byte[]{1}) == 403, "foto no valida");
+        want(200, "POST", "/api/restaurar"); rejectHome = true; want(200, "POST", "/api/optimizar?p=inicio");
+        Prueba.check(body.contains("\"fallos\":[\"No se pudo cambiar la pantalla de inicio\"]") && Prueba.off.size() == 4, "un fallo no frena el resto " + body);
+        rejectHome = false; want(200, "POST", "/api/restaurar"); Prueba.check(Prueba.off.isEmpty(), "limpia");
+        want(200, "POST", "/api/optimizar"); Prueba.check(!Prueba.home.startsWith("com.hogar") && Prueba.off.size() == 4, "sin cambiar inicio " + body);
+        want(200, "POST", "/api/optimizar?p=inicio"); Prueba.check(body.contains("\"fallos\":[]") && Prueba.home.startsWith("com.hogar.inicio")
+                && style.get("limpieza").equals("60") && !Prueba.off.contains("com.netflix.ninja") && !Prueba.off.contains("com.mitv.dream"), "optimizada " + body);
+        want(200, "POST", "/api/restaurar"); Prueba.check(Prueba.off.isEmpty() && Prueba.home.startsWith("com.google.android.tvlauncher"), "y vuelta " + body);
         noLauncher = true; want(200, "GET", "/api/inicio"); Prueba.check(body.equals("{\"falta\":true}"), body); want(409, "POST", "/api/fondo?p=liso");
         s.stop(); System.out.println("PANEL OK");
     }
