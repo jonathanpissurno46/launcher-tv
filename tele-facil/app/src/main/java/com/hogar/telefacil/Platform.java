@@ -18,7 +18,7 @@ interface Platform {
     String launcher(String method, String arg) throws IOException;
     void launcherPhoto(byte[] jpeg) throws IOException;
     byte[] launcherThumb(String name) throws IOException;
-    /** Mantiene vivo el panel aunque Tele Fácil deje de verse en la tele. */
+    /** Mantiene vivo el panel aunque Launcher TV deje de verse en la tele. */
     void keepAlive();
     /** Copia el APK del launcher a un sitio que la depuración pueda leer. */
     File launcherApk() throws IOException;

@@ -6,9 +6,9 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Tele Fácil">
+<meta name="apple-mobile-web-app-title" content="Launcher TV">
 <meta name="theme-color" content="#0d0f17">
-<title>Tele Fácil</title>
+<title>Launcher TV</title>
 <style>
 :root{color-scheme:dark;--bg:#0d0f17;--card:#181b27;--line:#2a2f40;--txt:#f3f5fa;--dim:#a5adc0;--ac:#7dd3fc;--ink:#07202d;--bad:#fda4a4}
 *{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
@@ -120,7 +120,7 @@ function el(tag, props = {}, ...kids) {
 async function api(path, method = 'GET', body) {
   let r;
   try { r = await fetch('/api/' + path, {method, body, headers: {'X-Codigo': code}}); }
-  catch { throw Error('No llego a la tele. Comprueba que Tele Fácil sigue abierta y que estás en el mismo WiFi.'); }
+  catch { throw Error('No llego a la tele. Comprueba que Launcher TV sigue abierta y que estás en el mismo WiFi.'); }
   if (r.status == 403) throw Error('El código ha cambiado. Escanea otra vez el QR de la tele.');
   const j = await r.json();
   if (!r.ok) throw Error(j.error || 'No se pudo completar');
@@ -308,7 +308,7 @@ const pages = {
         btn('Cerrar la depuración', async () => {
           if (!await ask('¿Cerrar la depuración?', 'Para usar este panel otra vez tendrás que activarla con el mando.', 'Cerrar')) return;
           try { await api('cerrar', 'POST'); } catch (e) { say(e.message, 7000); return; }
-          view.replaceChildren(...head('Todo listo', 'La depuración se está cerrando. Ya puedes salir de Tele Fácil en la tele.'));
+          view.replaceChildren(...head('Todo listo', 'La depuración se está cerrando. Ya puedes salir de Launcher TV en la tele.'));
           say('');
         }))];
   }

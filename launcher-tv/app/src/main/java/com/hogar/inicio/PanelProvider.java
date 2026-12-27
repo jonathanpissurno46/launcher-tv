@@ -10,7 +10,7 @@ import java.io.*;
 import java.util.*;
 import org.json.*;
 
-/** Puerta para la app Tele Fácil. Solo responde a apps firmadas con la misma clave que esta. */
+/** Puerta para la app Launcher TV. Solo responde a apps firmadas con la misma clave que esta. */
 public final class PanelProvider extends ContentProvider {
     private static final String PHOTO = "foto_\\d+\\.jpg";
 

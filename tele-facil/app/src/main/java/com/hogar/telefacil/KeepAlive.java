@@ -19,7 +19,7 @@ public final class KeepAlive extends Service {
         NotificationManager nm = getSystemService(NotificationManager.class);
         nm.createNotificationChannel(new NotificationChannel("panel", "Panel abierto", NotificationManager.IMPORTANCE_LOW));
         startForeground(1, new Notification.Builder(this, "panel").setSmallIcon(android.R.drawable.ic_menu_manage)
-                .setContentTitle("Panel de Tele Fácil abierto").build());
+                .setContentTitle("Panel de Launcher TV abierto").build());
         h.removeCallbacks(check);
         h.postDelayed(check, 30_000);
         return START_NOT_STICKY;

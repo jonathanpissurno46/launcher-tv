@@ -36,7 +36,7 @@ public final class MainActivity extends Activity {
         row.setPadding(dp(56), dp(32), dp(56), dp(32));
         LinearLayout col = new LinearLayout(this);
         col.setOrientation(LinearLayout.VERTICAL);
-        col.addView(text("Tele Fácil", 34, Color.WHITE));
+        col.addView(text("Launcher TV", 34, Color.WHITE));
         status = text("", 18, 0xFFC9D1E0);
         status.setLineSpacing(0, 1.3f);
         status.setPadding(0, dp(12), dp(32), dp(20));
@@ -80,7 +80,7 @@ public final class MainActivity extends Activity {
                             Settings.Global.getInt(getContentResolver(), "adb_enabled", 0) == 1
                             ? "La depuración está activada, pero este aparato no la abre en la red.\n\n"
                             + "Reinícialo y vuelve a probar. Si sigue igual, solo admite depuración inalámbrica con código, "
-                            + "que Tele Fácil todavía no puede usar."
+                            + "que Launcher TV todavía no puede usar."
                             : "Falta activar la depuración:\n\n"
                             + "1. Ajustes → Preferencias del dispositivo → Información\n"
                             + "2. Pulsa OK 7 veces sobre «Compilación»\n"
