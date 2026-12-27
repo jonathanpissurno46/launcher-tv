@@ -4,7 +4,7 @@ Limpia y personaliza una tele o un reproductor con Android TV o Google TV **desd
 
 **[Página de descarga e instrucciones](https://jonathanpissurno46.github.io/launcher-tv/)**
 
-Código para la app Downloader de la tele: **9326740**
+Código para la app Downloader de la tele: **8021140**
 
 ## Qué hace
 
