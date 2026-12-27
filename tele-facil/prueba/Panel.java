@@ -138,12 +138,22 @@ public class Panel implements Platform {
         Prueba.check(send("secreto", new byte[]{(byte) 255, (byte) 0xD8, 1}) == 200 && photos.size() == 3, "foto");
         Prueba.check(send("secreto", new byte[]{1, 2, 3}) == 409 && send("mal", new byte[]{1}) == 403, "foto no valida");
         want(200, "POST", "/api/restaurar"); rejectHome = true; want(200, "POST", "/api/optimizar?p=inicio");
-        Prueba.check(body.contains("\"fallos\":[\"No se pudo cambiar la pantalla de inicio\"]") && Prueba.off.size() == 4, "un fallo no frena el resto " + body);
+        Prueba.check(body.contains("\"fallos\":[\"No se pudo cambiar la pantalla de inicio: La tele no acept") && Prueba.off.size() == 4, "un fallo no frena el resto " + body);
         rejectHome = false; want(200, "POST", "/api/restaurar"); Prueba.check(Prueba.off.isEmpty(), "limpia");
         want(200, "POST", "/api/optimizar"); Prueba.check(!Prueba.home.startsWith("com.hogar") && Prueba.off.size() == 4, "sin cambiar inicio " + body);
         want(200, "POST", "/api/optimizar?p=inicio"); Prueba.check(body.contains("\"fallos\":[]") && Prueba.home.startsWith("com.hogar.inicio")
                 && style.get("limpieza").equals("60") && !Prueba.off.contains("com.netflix.ninja") && !Prueba.off.contains("com.mitv.dream"), "optimizada " + body);
         want(200, "POST", "/api/restaurar"); Prueba.check(Prueba.off.isEmpty() && Prueba.home.startsWith("com.google.android.tvlauncher"), "y vuelta " + body);
+        // Otra marca: su pantalla propia se apaga y vuelve
+        Prueba.all.add("com.marca.home"); Prueba.home = "com.marca.home/.H"; new File(dir, "copia").delete();
+        rejectHome = true; want(409, "POST", "/api/launcher"); Prueba.check(Prueba.off.isEmpty() && body.contains("com.marca.home"), "otra marca intacta " + body);
+        rejectHome = false; want(200, "POST", "/api/launcher"); Prueba.check(Prueba.off.contains("com.marca.home"), "otra marca");
+        want(200, "POST", "/api/restaurar"); Prueba.check(Prueba.off.isEmpty() && Prueba.home.equals("com.marca.home/.H"), "otra marca vuelve " + body);
+        // Google TV, con el componente que reactiva su pantalla
+        Prueba.all.addAll(Set.of(Catalog.GOOGLE_TV, Catalog.GUARD)); Prueba.home = Catalog.GOOGLE_TV + "/.Home"; new File(dir, "copia").delete();
+        want(200, "POST", "/api/optimizar?p=inicio"); Prueba.check(body.contains("\"fallos\":[]") && Prueba.off.containsAll(Set.of(Catalog.GOOGLE_TV, Catalog.GUARD)), "google tv " + body);
+        want(200, "POST", "/api/inicio-original"); Prueba.check(!Prueba.off.contains(Catalog.GUARD) && !Prueba.off.contains(Catalog.GOOGLE_TV), "google tv original");
+        want(200, "POST", "/api/launcher"); want(200, "POST", "/api/restaurar"); Prueba.check(Prueba.off.isEmpty() && body.equals("{\"pendiente\":[]}"), "google tv restaurada " + body);
         noLauncher = true; want(200, "GET", "/api/inicio"); Prueba.check(body.equals("{\"falta\":true}"), body); want(409, "POST", "/api/fondo?p=liso");
         s.stop(); System.out.println("PANEL OK");
     }

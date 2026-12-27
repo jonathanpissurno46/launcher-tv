@@ -172,7 +172,7 @@ final class Device implements Shell {
             on.step("Poniendo la pantalla sin anuncios…");
             installLauncher();
             done.add("Pantalla de inicio sin anuncios");
-        } catch (IOException e) { failed.add("No se pudo cambiar la pantalla de inicio"); }
+        } catch (IOException e) { failed.add("No se pudo cambiar la pantalla de inicio" + (e instanceof Denied ? ": " + e.getMessage() : "")); }
         try {
             on.step("Quitando publicidad y seguimiento…");
             int n = disableRecommended();
@@ -297,16 +297,33 @@ final class Device implements Shell {
         String ours = Catalog.LAUNCHER + "/.MainActivity";
         run("cmd package set-home-activity --user 0 " + ours);
         List<String> turnedOff = new ArrayList<>();
-        for (String p : Catalog.OLD_HOMES)
-            if (Backup.set(now, "instaladas").contains(p) && !Backup.set(now, "desactivadas").contains(p)) {
-                run("pm disable-user --user 0 " + p);
-                turnedOff.add(p);
+        Set<String> old = new LinkedHashSet<>();
+        if (Backup.set(now, "instaladas").contains(Catalog.GOOGLE_TV)) old.add(Catalog.GUARD); // antes que la pantalla que vigila
+        old.addAll(Catalog.OLD_HOMES);
+        String current = now.getProperty("inicio", "").split("/")[0]; // la de otras marcas u operadores
+        if (!Arrays.asList("", "android", "com.android.settings", "com.android.tv.settings", Catalog.LAUNCHER).contains(current)) old.add(current);
+        String winner;
+        try {
+            for (String p : old)
+                if (Backup.set(now, "instaladas").contains(p) && !Backup.set(now, "desactivadas").contains(p)) {
+                    turnedOff.add(p);
+                    run("pm disable-user --user 0 " + Backup.safe(p));
+                }
+            winner = "";
+            for (int i = 0; i < 3 && !ours.equals(winner); i++) { // algunas teles tardan en aplicarlo
+                if (i > 0) try { Thread.sleep(700); } catch (InterruptedException e) { break; }
+                run("cmd package set-home-activity --user 0 " + ours);
+                winner = Backup.capture(this).getProperty("inicio", "");
             }
-        run("cmd package set-home-activity --user 0 " + ours);
-        if (!ours.equals(Backup.capture(this).getProperty("inicio"))) {
-            for (String p : turnedOff) run("pm enable --user 0 " + p);
-            throw new Denied("La tele no aceptó la pantalla nueva. Sigue la que tenías.");
+        } catch (IOException e) { undo(turnedOff); throw e; }
+        if (!ours.equals(winner)) {
+            undo(turnedOff);
+            throw new Denied("La tele no aceptó la pantalla nueva. Sigue la que tenías. (" + winner.split("/")[0] + ")");
         }
+    }
+
+    private void undo(List<String> off) throws IOException {
+        for (String p : off) run("pm enable --user 0 " + Backup.safe(p));
     }
 
     /** Vuelve a la pantalla de inicio original sin tocar nada más. */
@@ -316,6 +333,8 @@ final class Device implements Shell {
         String pkg = home.split("/")[0];
         if (!Backup.packages(this, "").contains(pkg)) throw new Denied("La pantalla original ya no está instalada");
         run("pm enable --user 0 " + Backup.safe(pkg));
+        if (Backup.set(orig, "instaladas").contains(Catalog.GUARD) && !Backup.set(orig, "desactivadas").contains(Catalog.GUARD))
+            run("pm enable --user 0 " + Catalog.GUARD);
         run("cmd package set-home-activity --user 0 " + Backup.quote(home));
         if (!home.equals(Backup.capture(this).getProperty("inicio"))) throw new Denied("No se pudo cambiar");
     }

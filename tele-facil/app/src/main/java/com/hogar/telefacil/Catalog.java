@@ -8,6 +8,8 @@ final class Catalog {
     static final List<String> OLD_HOMES = Arrays.asList(
             "com.google.android.tvlauncher", "com.google.android.apps.tv.launcherx",
             "com.google.android.leanbacklauncher");
+    /** En Google TV vuelve a encender la pantalla de Google si la ve apagada. */
+    static final String GUARD = "com.google.android.tungsten.setupwraith", GOOGLE_TV = "com.google.android.apps.tv.launcherx";
     static final String LAUNCHER = "com.hogar.inicio", SELF = "com.hogar.telefacil";
 
     static {

@@ -27,6 +27,9 @@ public class Prueba {
         else if (c.startsWith("settings get ")) return set.getOrDefault(c.substring(13), "null") + "\n";
         else if (c.startsWith("settings delete ")) set.remove(c.substring(16));
         else if (c.startsWith("settings put ")) set.put(c.substring(13, c.lastIndexOf(' ')), last);
+        else if (c.contains("resolve-activity") && all.contains(Catalog.GOOGLE_TV)) { // Google TV: el guardián la reactiva
+            if (!off.contains(Catalog.GUARD)) off.remove(Catalog.GOOGLE_TV);
+            return "priority=0\n" + (off.contains(Catalog.GOOGLE_TV) ? home : Catalog.GOOGLE_TV + "/.Home") + "\n"; }
         else if (c.contains("resolve-activity")) return "priority=0\n" + home + "\n";
         else if (c.contains("set-home")) home = last;
         else throw new IllegalStateException(c);
